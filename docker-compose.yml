@@ -1,14 +1,27 @@
 services:
   api:
     build: .
-    ports: ["8000:8000"]
+    ports:
+      - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://app:app@db:5432/app
-    depends_on: [db]
+      DATABASE_URL: postgresql://app:tp-only-dummy@db:5432/app
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
-    image: postgres:16
+    image: postgres:16-alpine
     environment:
       POSTGRES_USER: app
-      POSTGRES_PASSWORD: app
+      POSTGRES_PASSWORD: tp-only-dummy
       POSTGRES_DB: app
-# mots de passe de TP uniquement
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:
