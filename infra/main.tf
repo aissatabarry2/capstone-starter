@@ -1,4 +1,6 @@
 terraform {
+  required_version = ">= 1.5"
+
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
@@ -8,21 +10,28 @@ terraform {
 }
 
 provider "kubernetes" {
-  config_path    = "~/.kube/config"
-  config_context = "kind-devops"
+  config_path    = var.kubeconfig_path
+  config_context = var.kube_context
 }
 
-variable "namespace" {
-  type    = string
-  default = "capstone"
+module "namespace" {
+  source = "./modules/namespace"
+  name   = var.namespace
 }
 
-resource "kubernetes_namespace" "app" {
+# Dit à Terraform que la ressource a changé d'adresse : pas de destruction/recréation
+moved {
+  from = kubernetes_namespace.app
+  to   = module.namespace.kubernetes_namespace.this
+}
+
+resource "kubernetes_config_map" "app" {
   metadata {
-    name = var.namespace
+    name      = "api-config"
+    namespace = module.namespace.name
   }
-}
 
-output "namespace" {
-  value = kubernetes_namespace.app.metadata[0].name
+  data = {
+    LOG_LEVEL = var.log_level
+  }
 }
