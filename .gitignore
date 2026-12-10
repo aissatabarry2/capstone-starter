@@ -4,3 +4,11 @@ __pycache__/
 *.tfstate*
 .terraform/
 terraform.tfvars
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+tfplan
+*.tfvars
+crash.log
