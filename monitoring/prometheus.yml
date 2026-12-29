@@ -1,7 +1,10 @@
 global:
-  scrape_interval: 15s
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
 rule_files:
-  - alerts.yml
+  - /etc/prometheus/alerts.yml
+
 scrape_configs:
   - job_name: capstone-api
     metrics_path: /metrics
