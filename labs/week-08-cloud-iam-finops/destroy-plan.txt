@@ -1,0 +1,118 @@
+﻿
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_iam_policy.read_models will be destroyed
+  - resource "aws_iam_policy" "read_models" {
+      - arn              = "arn:aws:iam::000000000000:policy/read-models" -> null
+      - attachment_count = 0 -> null
+      - description      = "Lecture seule des objets du bucket des modeles" -> null
+      - id               = "arn:aws:iam::000000000000:policy/read-models" -> null
+      - name             = "read-models" -> null
+      - path             = "/" -> null
+      - policy           = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action   = [
+                          - "s3:GetObject",
+                        ]
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:s3:::capstone-models/models/*"
+                      - Sid      = "ReadModelObjects"
+                    },
+                  - {
+                      - Action    = [
+                          - "s3:ListBucket",
+                        ]
+                      - Condition = {
+                          - StringLike = {
+                              - "s3:prefix" = [
+                                  - "models/*",
+                                ]
+                            }
+                        }
+                      - Effect    = "Allow"
+                      - Resource  = "arn:aws:s3:::capstone-models"
+                      - Sid       = "ListModelsPrefixOnly"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - policy_id        = "A2A2Y4P5SWLH0XJMK6MM2" -> null
+      - tags             = {} -> null
+      - tags_all         = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Owner"       = "student"
+          - "Project"     = "capstone-devops"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_s3_bucket.models will be destroyed
+  - resource "aws_s3_bucket" "models" {
+      - arn                         = "arn:aws:s3:::capstone-models" -> null
+      - bucket                      = "capstone-models" -> null
+      - bucket_domain_name          = "capstone-models.s3.amazonaws.com" -> null
+      - bucket_regional_domain_name = "capstone-models.s3.us-east-1.amazonaws.com" -> null
+      - force_destroy               = false -> null
+      - hosted_zone_id              = "Z3AQBSTGFYJSTF" -> null
+      - id                          = "capstone-models" -> null
+      - object_lock_enabled         = false -> null
+      - region                      = "us-east-1" -> null
+      - request_payer               = "BucketOwner" -> null
+      - tags                        = {} -> null
+      - tags_all                    = {
+          - "Environment" = "dev"
+          - "ManagedBy"   = "terraform"
+          - "Owner"       = "student"
+          - "Project"     = "capstone-devops"
+        } -> null
+        # (3 unchanged attributes hidden)
+
+      - grant {
+          - id          = "75aa57f09aa0c8caeab4f8c24e99d10f8e7faeebf76c078efc7c6caea54ba06a" -> null
+          - permissions = [
+              - "FULL_CONTROL",
+            ] -> null
+          - type        = "CanonicalUser" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - server_side_encryption_configuration {
+          - rule {
+              - bucket_key_enabled = false -> null
+
+              - apply_server_side_encryption_by_default {
+                  - sse_algorithm     = "AES256" -> null
+                    # (1 unchanged attribute hidden)
+                }
+            }
+        }
+
+      - versioning {
+          - enabled    = false -> null
+          - mfa_delete = false -> null
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.models will be destroyed
+  - resource "aws_s3_bucket_public_access_block" "models" {
+      - block_public_acls       = true -> null
+      - block_public_policy     = true -> null
+      - bucket                  = "capstone-models" -> null
+      - id                      = "capstone-models" -> null
+      - ignore_public_acls      = true -> null
+      - restrict_public_buckets = true -> null
+    }
+
+Plan: 0 to add, 0 to change, 3 to destroy.
+
+Changes to Outputs:
+  - bucket_name = "capstone-models" -> null
+  - policy_arn  = "arn:aws:iam::000000000000:policy/read-models" -> null
