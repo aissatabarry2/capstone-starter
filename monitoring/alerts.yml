@@ -1,8 +1,14 @@
 groups:
-  - name: api
+  - name: capstone-api
     rules:
       - alert: HighErrorRate
-        expr: >
-          sum(rate(http_requests_total{status=~"5.."}[5m]))
-          / sum(rate(http_requests_total[5m])) > 0.05
-        for: 5m
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[1m]))
+            /
+          sum(rate(http_requests_total[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Taux d'erreurs 5xx supérieur à 5 %"
+          description: "Plus de 5 % des requêtes de l'API répondent en 5xx depuis 30 secondes."
