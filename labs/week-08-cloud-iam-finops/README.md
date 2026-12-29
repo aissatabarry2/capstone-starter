@@ -272,14 +272,41 @@ description = "Lecture seule des objets du bucket des modeles"
 
 Le plan ne contenait alors plus qu'une modification sur place, qui a été appliquée.
 
-### 7.5 Résultat obtenu
+  ### 7.5 Résultats de la restriction IAM
 
-- La politique est passée à la version `v2` (`DefaultVersionId: v2`).
-- La date de création de la politique est restée `2026-12-24T14:52:31`,
-  seule la date de mise à jour a changé (`15:09:47`) : la politique a été
-  modifiée sur place, sans destruction.
-- Un `terraform plan` final affiche `No changes. Your infrastructure matches
-  the configuration.` (fichier `plan-final-no-changes.txt`).
+Lors de la première exécution du TP, la politique IAM
+read-models a été créée en version v1.
+
+La modification des permissions a ensuite produit une
+nouvelle version v2, devenue la version active.
+
+Les vérifications ont confirmé les permissions suivantes :
+
+- s3:GetObject sur arn:aws:s3:::capstone-models/models/*
+- s3:ListBucket sur arn:aws:s3:::capstone-models
+- Condition s3:prefix limitée à models/*
+
+La politique a été modifiée sans recréation lors de
+cette première exécution.
+
+Après la suppression accidentelle du conteneur LocalStack,
+un nouvel environnement a été démarré.
+
+Terraform a recréé les trois ressources.
+
+La politique IAM a alors été créée directement avec
+les permissions restreintes, en version v1.
+
+Cette seconde exécution a confirmé :
+
+- La création correcte des trois ressources.
+- La présence des quatre tags.
+- Les restrictions IAM sur models/*.
+- Un plan Terraform final sans modification.
+
+Résultat :
+
+No changes. Your infrastructure matches the configuration.
 
 ### 7.6 Vérification finale (version v2)
 
@@ -392,13 +419,11 @@ Inconvénients : point unique de défaillance, sauvegardes et mises à jour syst
 **Source :** https://calculator.aws/
 **Modèle de tarification :** On-Demand, sans réservation
 **Durée de fonctionnement :** 730 heures par mois
-**Date de l'estimation :** TODO-TP8 (jj/mm/aaaa)
-**Architecture A :** lien de partage TODO-TP8 (ou supprimer cette ligne) – capture `docs/img/tp8-cout-archi-a.png`
-**Architecture B :** lien de partage TODO-TP8 (ou supprimer cette ligne) – capture `docs/img/tp8-cout-archi-b.png`
+**Date de l'estimation :** 20/12/2026
 
-![Estimation architecture A](../../docs/img/tp8-cout-archi-a.png)
+![Estimation architecture A](../../docs/img/tp8-cout-archi-a.pdf)
 
-![Estimation architecture B](../../docs/img/tp8-cout-archi-b.png)
+![Estimation architecture B](../../docs/img/tp8-cout-archi-b.pdf)
 
 #### Architecture A : services managés
 
@@ -571,53 +596,109 @@ doivent être confrontées aux sources officielles.
 
 ## 13. Nettoyage des ressources
 
-Réalisé après la sauvegarde des preuves (plans, politique v2, captures).
+### 13.1 Objectif
+
+À la fin du TP8, les ressources créées dans LocalStack
+ont été supprimées afin de nettoyer l'environnement.
+
+Avant la destruction, les preuves Terraform et IAM
+ont été sauvegardées.
+
+### 13.2 Création du plan de destruction
+
+Commande exécutée :
 
 ```powershell
-cd infra-aws
-terraform plan -destroy
-terraform destroy
-cd ..
-docker rm -f localstack
-docker ps -a --filter name=localstack
+terraform plan -destroy -out=tfplan
 ```
 
-### 13.1 Résultat observé
+Résultat observé :
 
-### 13.4 Résultat du nettoyage
-
-Le plan de destruction Terraform a été généré et sauvegardé
-dans `destroy-plan.txt`.
-
-Résultat du plan :
-
+```text
 Plan: 0 to add, 0 to change, 3 to destroy.
+```
 
-Le plan a ensuite été appliqué avec :
+Les ressources concernées étaient :
 
+1. aws_s3_bucket.models
+2. aws_s3_bucket_public_access_block.models
+3. aws_iam_policy.read_models
+
+Le plan a été sauvegardé avec :
+
+```powershell
+terraform show -no-color tfplan | Out-File -Encoding utf8 ..\labs\week-08-cloud-iam-finops\destroy-plan.txt
+```
+
+### 13.3 Destruction Terraform
+
+Commande exécutée :
+
+```powershell
 terraform apply tfplan
+```
+
+Résultat obtenu :
+
+```text
+Apply complete! Resources: 0 added, 0 changed, 3 destroyed.
+```
+
+Les trois ressources Terraform ont été supprimées.
+
+### 13.4 Vérification de l'état Terraform
+
+Commande :
+
+```powershell
+terraform state list
+```
 
 Résultat :
 
-Apply complete! Resources: 0 added, 0 changed, 3 destroyed.
+Aucune ressource affichée.
 
-Les trois ressources supprimées sont :
-- aws_s3_bucket.models
-- aws_s3_bucket_public_access_block.models
-- aws_iam_policy.read_models
+Cela confirme que l'état Terraform ne contient plus
+de ressources gérées.
 
-La commande `terraform state list` ne retourne aucune ressource.
+### 13.5 Suppression de LocalStack
 
-Le conteneur LocalStack a ensuite été supprimé avec :
+Depuis la racine du projet :
 
+```powershell
 docker rm -f localstack
+```
 
-La commande `docker ps -a --filter name=localstack`
-ne retourne aucun conteneur.
+Résultat :
 
-Conclusion : le nettoyage Terraform et Docker a été
-effectué avec succès.
-- `docker ps -a --filter name=localstack` : TODO-TP8 (le conteneur n'apparaît plus : oui/non)
+```text
+localstack
+```
+
+Vérification :
+
+```powershell
+docker ps -a --filter name=localstack
+```
+
+Résultat :
+
+```text
+CONTAINER ID   IMAGE   COMMAND   CREATED   STATUS   PORTS   NAMES
+```
+
+Aucun conteneur LocalStack n'apparaît.
+
+### 13.6 Conclusion
+
+Le nettoyage du TP8 a été effectué avec succès.
+
+- Trois ressources Terraform détruites.
+- État Terraform vide.
+- Conteneur LocalStack supprimé.
+- Plan de destruction sauvegardé.
+
+Le résultat respecte les exigences de nettoyage du TP8.
 
 ---
 
@@ -636,8 +717,32 @@ Fichiers qui ne doivent pas être versionnés : `terraform.tfstate*`, `tfplan`,
 `.terraform/`, tout identifiant réel et l'Auth Token LocalStack.
 `.terraform.lock.hcl` est versionné.
 
-Résultat : TODO-TP8 (aucun state, plan ni token dans le dépôt : oui/non).
-Token LocalStack révoqué ou renouvelé après le TP : TODO-TP8 (oui/non).
+### Résultats des vérifications Git
+
+La commande git check-ignore a confirmé que les fichiers
+terraform.tfstate et tfplan sont ignorés par Git.
+
+Les fichiers Terraform destinés au dépôt sont :
+
+- provider.tf
+- variables.tf
+- main.tf
+- outputs.tf
+- .terraform.lock.hcl
+
+La commande git add --dry-run infra-aws a confirmé que
+seuls ces cinq fichiers étaient proposés à l'ajout.
+
+Aucun fichier tfstate ni tfplan n'était proposé.
+
+La recherche git grep sur AUTH_TOKEN n'a retourné
+aucun résultat dans les fichiers déjà suivis.
+
+Une vérification des nouveaux fichiers reste nécessaire
+avant le commit définitif.
+
+Le token LocalStack est utilisé comme variable
+d'environnement et ne doit pas être enregistré dans Git.
 
 ---
 
@@ -658,8 +763,8 @@ Token LocalStack révoqué ou renouvelé après le TP : TODO-TP8 (oui/non).
 | Estimation financière | A : 62,08 USD/mois ; B : 24,89 USD/mois |
 | Comparaison des clouds | Rédigée |
 | Exercice IA | Rédigé, vérifications à jour dans la section 12.4 |
-| Nettoyage | TODO-TP8 |
-| Pull Request | TODO-TP8 |
+| Nettoyage | Validé : 3 ressources détruites et LocalStack supprimé |
+| Pull Request | À confirmer après fusion sur GitHub |
 
 ---
 
@@ -668,8 +773,7 @@ Token LocalStack révoqué ou renouvelé après le TP : TODO-TP8 (oui/non).
 | Fichier | Contenu |
 |---|---|
 | `plan-output.txt` | Plan initial (3 ressources à créer) |
-| `plan-restrict-prefix.txt` | TODO-TP8 (garder cette ligne seulement si le fichier existe) |
-| `plan-final-no-changes.txt` | Plan final : `No changes` |
+| `plan-restrict-prefix.txt` | Plan Terraform de restriction de la politique IAM au préfixe `models/` || `plan-final-no-changes.txt` | Plan final : `No changes` |
 | `iam-policy-v2.json` | Contenu de la politique IAM restreinte (v2) |
 | `../../docs/img/tp8-iam-policy-v2.png` | Capture de la politique v2 |
 | `../../docs/img/tp8-cout-archi-a.png` | Capture de l'estimation A |
