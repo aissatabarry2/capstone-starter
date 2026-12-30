@@ -51,12 +51,12 @@ jobs:
           exit-code: "0"
           trivyignores: .trivyignore
 
-      - name: Trivy barrière (échec si CRITICAL)
+      - name: Trivy barrière (échec si CRITICAL OU HIGH)
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8    # v0.36.0
         with:
           image-ref: capstone-api:ci
           format: table
-          severity: CRITICAL
+          severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
           trivyignores: .trivyignore
