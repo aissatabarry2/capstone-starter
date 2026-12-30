@@ -1,0 +1,5 @@
+# Exceptions Trivy.
+# REGLE : une ligne CVE n'est autorisée que si elle est précédée d'un commentaire contenant
+# la raison, l'auteur, la date et la date de réexamen. Pas d'exception sans justification écrite.
+# Exemple (ne pas décommenter) :
+# CVE-2099-0001 : faux positif, paquet absent à l'exécution. Auteur : Aïssata, 30/12/2026, réexamen avant le 30/03/2027.
