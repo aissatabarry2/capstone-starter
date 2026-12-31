@@ -7,6 +7,9 @@ metadata:
 data:
   LOG_LEVEL: "info"
   APP_ENV: "dev"
+  OLLAMA_URL: "http://ollama:11434"
+  OLLAMA_MODEL: "llama3.2:1b"
+  OLLAMA_NUM_PREDICT: "128"
 ---
 apiVersion: v1
 kind: Secret
