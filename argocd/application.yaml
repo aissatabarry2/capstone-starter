@@ -10,9 +10,9 @@ spec:
     repoURL: https://github.com/aissatabarry2/capstone-starter.git
     targetRevision: main
     path: k8s
-    directory:
-      recurse: false
-      exclude: "rbac-agent.yaml"
+    #directory:
+      #recurse: false
+      #exclude: "rbac-agent.yaml"
 
   destination:
     server: https://kubernetes.default.svc

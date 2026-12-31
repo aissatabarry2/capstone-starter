@@ -1,18 +1,59 @@
 apiVersion: v1
 kind: ServiceAccount
-metadata: {name: ops-agent, namespace: capstone}
+metadata:
+  name: ops-agent
+  namespace: default
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ops-agent-restarter
+  namespace: default
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
-metadata: {name: ops-agent-readonly, namespace: capstone}
+metadata:
+  name: ops-agent-read
+  namespace: default
 rules:
   - apiGroups: [""]
     resources: ["pods", "pods/log", "events"]
-    verbs: ["get", "list"]
+    verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: {name: ops-agent-readonly, namespace: capstone}
+metadata:
+  name: ops-agent-read
+  namespace: default
 subjects:
-  - {kind: ServiceAccount, name: ops-agent, namespace: capstone}
-roleRef: {kind: Role, name: ops-agent-readonly, apiGroup: rbac.authorization.k8s.io}
+  - kind: ServiceAccount
+    name: ops-agent
+    namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ops-agent-read
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ops-agent-restart-pod
+  namespace: default
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ops-agent-restart-pod
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: ops-agent-restarter
+    namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ops-agent-restart-pod
