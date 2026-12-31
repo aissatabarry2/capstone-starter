@@ -17,3 +17,6 @@ mlflow.db
 mlruns/
 mlartifacts/
 ml/metrics.json
+
+# Agent
+agent/audit.log.jsonl
