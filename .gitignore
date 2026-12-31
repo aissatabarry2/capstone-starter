@@ -12,3 +12,8 @@ terraform.tfvars
 tfplan
 *.tfvars
 crash.log
+# MLOps
+mlflow.db
+mlruns/
+mlartifacts/
+ml/metrics.json
