@@ -36,7 +36,7 @@ def main():
     x_train, x_test, y_train, y_test = train_test_split(
         features, target, test_size=0.2, random_state=42, stratify=target
     )
-    mlflow.set_tracking_uri("http://127.0.0.1:5000")
+    ## mlflow.set_tracking_uri("http://127.0.0.1:5000")
     mlflow.set_experiment("capstone-iris")
     with mlflow.start_run(run_name=args.run_name):
         params = {
