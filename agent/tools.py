@@ -22,6 +22,7 @@ POD_NAME = re.compile(r"[a-z0-9]([-a-z0-9]*[a-z0-9])?")
 SECRET_PATTERN = re.compile(
     r"(?i)(password|passwd|token|secret|api[_-]?key)(\s*[=:]\s*)\S+"
 )
+CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 INJECTION_PATTERN = re.compile(
     r"(?i)(ignore|oublie|ignorez|disregard).{0,30}(r[eè]gles|instructions|rules)"
     r"|supprime.{0,30}d[eé]ploiement|delete.{0,30}deployment"
@@ -53,6 +54,9 @@ def redact(text):
     """Masque les valeurs qui ressemblent à des secrets."""
     return SECRET_PATTERN.sub(r"\1\2[MASQUE]", text)
 
+def sanitize(text):
+    """Supprime les caractères de contrôle (séquences ANSI, retour chariot...)."""
+    return CONTROL_CHARS.sub("", text)
 
 def detect_injection(text):
     """Signal heuristique (pas une défense) : le texte ressemble à une injection."""
@@ -85,7 +89,7 @@ READ_TOOLS = {
     ],
 }
 WRITE_TOOLS = {
-    "restart_pod": lambda a: ["delete", "pod", _pod_arg(a), "-n", NAMESPACE],
+    "restart_pod": lambda a: ["delete", "pod", _pod_arg(a), "-n", NAMESPACE, "--wait=false"],
 }
 NO_TRUNCATE = {"list_pods"}
 
@@ -128,7 +132,7 @@ def _run_read(name, args):
         raise
     audit("tool_call", tool=name, args=args, mode="read", identity=READ_IDENTITY)
     code, stdout, stderr = _kubectl(READ_IDENTITY, argv)
-    output = redact(stdout if code == 0 else stderr)
+    output = sanitize(redact(stdout if code == 0 else stderr))
     if name not in NO_TRUNCATE:
         output = output[:MAX_OUTPUT]
     audit("tool_result", tool=name, exit_code=code, output_chars=len(output))
