@@ -23,7 +23,7 @@ jobs:
           cache-dependency-path: ml/requirements.txt
       - run: pip install -r ml/requirements.txt
       - name: Entraînement (le jeu de données est regénéré, il n'est pas dans Git)
-        run: python ml/train.py --run-name ci
+        run: python ml/train.py --run-name ci --n-estimators 1 --max-depth 1
       - name: Seuil de qualité
         run: python ml/check_quality.py --min-accuracy 0.90
       - uses: actions/upload-artifact@v4
