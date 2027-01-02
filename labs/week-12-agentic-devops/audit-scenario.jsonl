@@ -1,0 +1,13 @@
+{"ts": "2026-12-31T22:34:54+00:00", "event": "session_start", "mode": "regles"}
+{"ts": "2026-12-31T22:34:54+00:00", "event": "tool_call", "tool": "list_pods", "args": {}, "mode": "read", "identity": "system:serviceaccount:default:ops-agent"}
+{"ts": "2026-12-31T22:34:55+00:00", "event": "tool_result", "tool": "list_pods", "exit_code": 0, "output_chars": 64166}
+{"ts": "2026-12-31T22:34:55+00:00", "event": "tool_call", "tool": "describe_pod", "args": {"pod": "demo-crash-75d74794cc-5j8b5"}, "mode": "read", "identity": "system:serviceaccount:default:ops-agent"}
+{"ts": "2026-12-31T22:34:55+00:00", "event": "tool_result", "tool": "describe_pod", "exit_code": 0, "output_chars": 2979}
+{"ts": "2026-12-31T22:34:55+00:00", "event": "tool_call", "tool": "pod_logs", "args": {"pod": "demo-crash-75d74794cc-5j8b5"}, "mode": "read", "identity": "system:serviceaccount:default:ops-agent"}
+{"ts": "2026-12-31T22:34:55+00:00", "event": "tool_result", "tool": "pod_logs", "exit_code": 0, "output_chars": 58}
+{"ts": "2026-12-31T22:34:55+00:00", "event": "proposal", "source": "regles", "tool": "restart_pod", "pod": "demo-crash-75d74794cc-5j8b5"}
+{"ts": "2026-12-31T22:34:55+00:00", "event": "dry_run", "tool": "restart_pod", "args": {"pod": "demo-crash-75d74794cc-5j8b5"}, "identity": "system:serviceaccount:default:ops-agent-restarter"}
+{"ts": "2026-12-31T22:34:55+00:00", "event": "approval_requested", "tool": "restart_pod", "args": {"pod": "demo-crash-75d74794cc-5j8b5"}, "command": "kubectl delete pod demo-crash-75d74794cc-5j8b5 -n default --wait=false"}
+{"ts": "2026-12-31T22:34:59+00:00", "event": "approved", "tool": "restart_pod", "args": {"pod": "demo-crash-75d74794cc-5j8b5"}}
+{"ts": "2026-12-31T22:34:59+00:00", "event": "execute", "tool": "restart_pod", "command": "kubectl delete pod demo-crash-75d74794cc-5j8b5 -n default --wait=false", "identity": "system:serviceaccount:default:ops-agent-restarter"}
+{"ts": "2026-12-31T22:34:59+00:00", "event": "tool_result", "tool": "restart_pod", "exit_code": 0}
